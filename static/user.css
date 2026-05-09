@@ -1,0 +1,68 @@
+:root {
+    --bg: #050505;
+    --accent: #007bff;
+    --text: #ffffff;
+}
+
+body {
+    margin: 0;
+    font-family: 'Inter', -apple-system, sans-serif;
+    color: var(--text);
+    background: radial-gradient(circle at top right, #1a1a2e, #050505);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 100vh;
+}
+
+.glass-card {
+    background: rgba(255, 255, 255, 0.03);
+    backdrop-filter: blur(15px);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    padding: 60px 30px;
+    border-radius: 32px;
+    width: 90%;
+    max-width: 450px;
+    text-align: center;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.6);
+}
+
+.logo-main {
+    font-size: 3.5rem;
+    font-weight: 900;
+    letter-spacing: -3px;
+    margin: 0;
+}
+
+.subtitle {
+    color: rgba(255,255,255,0.4);
+    text-transform: uppercase;
+    letter-spacing: 3px;
+    font-size: 0.8rem;
+    margin-bottom: 40px;
+}
+
+.input-group input {
+    width: 100%;
+    background: rgba(255, 255, 255, 0.05);
+    border: 2px solid rgba(255, 255, 255, 0.1);
+    padding: 20px;
+    border-radius: 16px;
+    color: white;
+    font-size: 1.1rem;
+    margin-bottom: 15px;
+    box-sizing: border-box;
+}
+
+.mega-btn {
+    width: 100%;
+    background: var(--accent);
+    color: white;
+    border: none;
+    padding: 22px;
+    border-radius: 16px;
+    font-weight: 800;
+    font-size: 1.2rem;
+    cursor: pointer;
+    box-shadow: 0 10px 30px rgba(0, 123, 255, 0.3);
+}

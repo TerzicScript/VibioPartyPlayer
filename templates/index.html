@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Vibio - Request</title>
+    <link rel="stylesheet" href="/static/user.css">
+    <script src="https://cdn.socket.io/4.0.0/socket.io.min.js"></script>
+    <style>
+        .loader {
+            width: 20px;
+            height: 20px;
+            border: 3px solid rgba(255,255,255,0.3);
+            border-radius: 50%;
+            border-top-color: #fff;
+            animation: spin 1s ease-in-out infinite;
+            margin: 0 auto;
+        }
+        @keyframes spin { to { transform: rotate(360deg); } }
+
+        #status-msg {
+            margin-top: 20px;
+            font-size: 0.9rem;
+            font-weight: 600;
+            min-height: 1.2rem;
+        }
+    </style>
+</head>
+<body class="user-body">
+    <div class="glass-card">
+        <h1 class="logo-main">VIBIO</h1>
+        <p class="subtitle">Request a Song</p>
+
+        <div class="input-group">
+            <input type="text" id="name" placeholder="Your Name" autocomplete="off">
+            <input type="text" id="song" placeholder="Song Title / Artist" autocomplete="off">
+        </div>
+
+        <button class="mega-btn" id="submit-btn" onclick="send()">
+            <span id="btn-text">SEND REQUEST</span>
+            <div id="loader" class="loader" style="display:none;"></div>
+        </button>
+
+        <div id="status-msg"></div>
+    </div>
+
+    <script>
+        const socket = io();
+        const btn = document.getElementById('submit-btn');
+        const btnText = document.getElementById('btn-text');
+        const loader = document.getElementById('loader');
+        const status = document.getElementById('status-msg');
+
+        function send() {
+            const name = document.getElementById('name').value.trim();
+            const song = document.getElementById('song').value.trim();
+
+            if(!name || !song) {
+                status.innerText = "Please fill in both fields";
+                status.style.color = "#ff4444";
+                return;
+            }
+
+            btn.disabled = true;
+            btn.style.opacity = "0.7";
+            btnText.style.display = 'none';
+            loader.style.display = 'block';
+            status.innerText = "";
+
+            socket.emit('submit_request', { name, song });
+        }
+
+        socket.on('response', data => {
+            loader.style.display = 'none';
+            btnText.style.display = 'block';
+            btn.disabled = false;
+            btn.style.opacity = "1";
+
+            status.innerText = "✓ Sent to the DJ!";
+            status.style.color = "#00ff88";
+            document.getElementById('song').value = "";
+
+            setTimeout(() => { status.innerText = ""; }, 3000);
+        });
+    </script>
+</body>
+</html>

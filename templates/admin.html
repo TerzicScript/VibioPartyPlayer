@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Vibio Admin | Dashboard</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/static/admin.css">
+    <script src="https://cdn.socket.io/4.0.0/socket.io.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/sortablejs@1.14.0/Sortable.min.js"></script>
+</head>
+<body class="admin-body">
+
+    <div class="dashboard-grid">
+
+        <aside class="panel glass">
+            <div class="panel-header">
+                <span class="icon">📜</span>
+                <h3>Up Next</h3>
+            </div>
+            <div id="queue-list" class="scroll-area">
+            </div>
+        </aside>
+
+        <main class="main-stage">
+            <header class="top-nav">
+                <div class="logo-text">VI<span class="faint">BIO</span><span class="dot">.</span></div>
+                <div class="status-pill"><span class="pulse"></span> LIVE SESSION</div>
+            </header>
+
+            <div class="player-container glass">
+
+                <div class="now-playing-info">
+                    <h2 id="current-track-title">Waiting for music...</h2>
+                    <p id="current-track-req">Select a song to begin</p>
+                </div>
+
+                <div id="player-wrapper">
+                    <div id="player"></div>
+                </div>
+
+                <div class="playback-controls">
+                    <button class="ctrl-btn" onclick="prev()">prev</button>
+                    <button class="ctrl-btn play-main" onclick="togglePlay()">play / pause</button>
+                    <button class="ctrl-btn" onclick="next()">next</button>
+                </div>
+
+                <div class="volume-bar">
+                    <span>🔈</span>
+                    <input type="range" min="0" max="100" value="50" oninput="setVol(this.value)">
+                    <span>🔊</span>
+                </div>
+            </div>
+        </main>
+
+        <aside class="panel glass">
+            <div class="panel-header">
+                <span class="icon">📥</span>
+                <h3>Live Requests</h3>
+            </div>
+            <div id="request-list" class="scroll-area">
+            </div>
+        </aside>
+
+    </div>
+
+    <script>
+        const socket = io();
+        const qList = document.getElementById('queue-list');
+        const rList = document.getElementById('request-list');
+        let player;
+
+        new Sortable(qList, {
+            animation: 150,
+            ghostClass: 'sortable-ghost'
+        });
+
+        socket.on('new_request', data => {
+            const div = document.createElement('div');
+            div.className = 'song-card request-anim';
+            div.innerHTML = `
+                <img src="${data.thumb}" alt="thumb">
+                <div class="song-info">
+                    <h4>${data.title}</h4>
+                    <p>Requested by ${data.requester}</p>
+                </div>
+                <button class="delete-btn" onclick="event.stopPropagation(); this.parentElement.remove();">×</button>
+            `;
+
+            div.onclick = () => moveToQueue(data, div);
+            rList.prepend(div);
+        });
+
+        function moveToQueue(data, el) {
+            el.style.transform = "translateX(-50px)";
+            el.style.opacity = "0";
+
+            setTimeout(() => {
+                el.remove();
+                const qDiv = document.createElement('div');
+                qDiv.className = 'song-card queue-item';
+                qDiv.dataset.id = data.id;
+                qDiv.dataset.title = data.title;
+                qDiv.dataset.req = data.requester;
+                qDiv.innerHTML = `
+                    <img src="${data.thumb}">
+                    <div class="song-info">
+                        <h4>${data.title}</h4>
+                        <p>Requested by ${data.requester}</p>
+                    </div>
+                    <button class="delete-btn" onclick="this.parentElement.remove()">×</button>
+                `;
+                qList.appendChild(qDiv);
+            }, 300);
+        }
+
+        var tag = document.createElement('script');
+        tag.src = "https://www.youtube.com/iframe_api";
+        document.head.appendChild(tag);
+
+        function onYouTubeIframeAPIReady() {
+            player = new YT.Player('player', {
+                height: '100%',
+                width: '100%',
+                videoId: '',
+                playerVars: {
+                    'autoplay': 1,
+                    'controls': 1,
+                    'modestbranding': 1,
+                    'rel': 0,
+                    'iv_load_policy': 3
+                },
+                events: { 'onStateChange': onPlayerStateChange }
+            });
+        }
+
+        function onPlayerStateChange(event) {
+            if (event.data === YT.PlayerState.ENDED) {
+                next();
+            }
+        }
+
+        function togglePlay() {
+            const state = player.getPlayerState();
+            state == 1 ? player.pauseVideo() : player.playVideo();
+        }
+
+        function next() {
+            const nextUp = qList.querySelector('.song-card');
+            if (nextUp) {
+                nextUp.style.opacity = "0";
+                nextUp.style.transform = "translateX(-20px)";
+
+                setTimeout(() => {
+                    player.loadVideoById(nextUp.dataset.id);
+                    document.getElementById('current-track-title').innerText = nextUp.dataset.title;
+                    document.getElementById('current-track-req').innerText = "Requested by " + nextUp.dataset.req;
+                    nextUp.remove();
+                }, 200);
+            } else {
+                document.getElementById('current-track-title').innerText = "Queue Empty";
+                document.getElementById('current-track-req').innerText = "Add more songs from requests!";
+            }
+        }
+
+        function setVol(v) { player.setVolume(v); }
+    </script>
+</body>
+</html>
